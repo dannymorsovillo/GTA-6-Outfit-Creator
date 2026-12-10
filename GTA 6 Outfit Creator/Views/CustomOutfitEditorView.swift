@@ -33,6 +33,7 @@ struct CustomOutfitEditorView: View {
                         }
                     }
                 }
+                .viceCityRowBackground()
 
                 Section("Pieces") {
                     ForEach($draft.pieces) { $piece in
@@ -45,12 +46,15 @@ struct CustomOutfitEditorView: View {
                         draft.pieces.append(OutfitPiece(slot: nextSlot))
                     }
                 }
+                .viceCityRowBackground()
 
                 Section("Notes") {
                     TextField("Where to wear it, what to change…", text: $draft.notes, axis: .vertical)
                         .lineLimit(3...8)
                 }
+                .viceCityRowBackground()
             }
+            .viceCityListBackground()
             .navigationTitle(isNew ? "New Outfit" : "Edit Outfit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

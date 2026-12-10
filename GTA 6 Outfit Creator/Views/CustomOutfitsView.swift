@@ -32,6 +32,7 @@ struct CustomOutfitsView: View {
                                 CustomOutfitRow(outfit: outfit)
                             }
                             .tint(.primary)
+                            .viceCityRowBackground()
                         }
                         .onDelete { offsets in
                             offsets.map { viewModel.outfits[$0] }.forEach(viewModel.delete)
@@ -39,6 +40,8 @@ struct CustomOutfitsView: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .viceCityListBackground()
             .navigationTitle("My Outfits")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -83,7 +86,7 @@ private struct CustomOutfitRow: View {
                 Text("\(outfit.pieces.count) piece\(outfit.pieces.count == 1 ? "" : "s")")
             }
             .font(.caption)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.white.opacity(0.7))
         }
         .padding(.vertical, 2)
     }

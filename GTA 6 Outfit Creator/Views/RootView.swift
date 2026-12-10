@@ -18,6 +18,10 @@ struct RootView: View {
                 CustomOutfitsView(viewModel: customOutfitsViewModel)
             }
         }
+        // The neon gradient is designed for light text, so the app is always dark,
+        // and white is the only tint that reads well on every part of the gradient.
+        .preferredColorScheme(.dark)
+        .tint(.white)
     }
 }
 

@@ -15,6 +15,8 @@ struct LandingView: View {
     var body: some View {
         NavigationStack {
             content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .viceCityListBackground()
                 .navigationTitle("Outfits")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -57,11 +59,13 @@ struct LandingView: View {
                         isFavorite: viewModel.isFavorite(outfit),
                         onToggleFavorite: { viewModel.toggleFavorite(outfit) }
                     )
+                    .viceCityRowBackground()
                 }
                 .safeAreaInset(edge: .bottom) {
                     // The API's terms ask for a visible credit and link.
                     Link("Outfit data: vice-city.app", destination: URL(string: "https://vice-city.app")!)
-                        .font(.footnote)
+                        .font(.footnote.weight(.semibold))
+                        .tint(.white)
                         .padding(.vertical, 8)
                 }
             }
@@ -108,7 +112,7 @@ private struct OutfitRow: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.white.opacity(0.7))
             }
 
             Spacer(minLength: 0)

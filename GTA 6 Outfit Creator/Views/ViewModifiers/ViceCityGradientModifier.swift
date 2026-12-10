@@ -1,0 +1,117 @@
+//
+//  ViceCityGradientModifier.swift
+//  GTA 6 Outfit Creator
+//
+//  A neon-sunset gradient (deep purple → magenta → hot pink → orange)
+//  that can be applied as a background or as a fill for text and icons.
+//
+//  Usage:
+//      SomeView().viceCityGradient()                         // full-screen background
+//      Text("Outfits").viceCityGradient(.foreground)         // gradient-filled text
+//      Card().viceCityGradient(ignoresSafeArea: false)       // background inside bounds only
+//
+
+import SwiftUI
+
+/// The colors and gradients, usable on their own (e.g. `.tint(ViceCityGradient.horizontal)`).
+enum ViceCityGradient {
+    static let colors: [Color] = [
+        Color(red: 0.17, green: 0.06, blue: 0.33),  // deep purple  #2B1055
+        Color(red: 0.84, green: 0.23, blue: 0.62),  // magenta      #D53A9D
+        Color(red: 1.00, green: 0.43, blue: 0.78),  // hot pink     #FF6EC7
+        Color(red: 1.00, green: 0.60, blue: 0.24),  // sunset orange #FF9A3C
+    ]
+
+    /// Top to bottom, like a sky at sunset. Best for backgrounds.
+    static let vertical = LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
+
+    /// Left to right, skipping the dark purple so text stays readable. Best for text and icons.
+    static let horizontal = LinearGradient(
+        colors: Array(colors.dropFirst()),
+        startPoint: .leading,
+        endPoint: .trailing
+    )
+}
+
+struct ViceCityGradientModifier: ViewModifier {
+    enum Style {
+        /// Fills the area behind the view.
+        case background
+        /// Fills the view's text, symbols and shapes with the gradient.
+        case foreground
+    }
+
+    var style: Style = .background
+    /// Background only: stretch under the status bar and home indicator.
+    var ignoresSafeArea = true
+
+    func body(content: Content) -> some View {
+        switch style {
+        case .background:
+            content.background {
+                ViceCityGradient.vertical
+                    .ignoresSafeArea(edges: ignoresSafeArea ? .all : [])
+            }
+        case .foreground:
+            content.foregroundStyle(ViceCityGradient.horizontal)
+        }
+    }
+}
+
+extension View {
+    /// Applies the Vice City sunset gradient as a background (default) or as a foreground fill.
+    func viceCityGradient(
+        _ style: ViceCityGradientModifier.Style = .background,
+        ignoresSafeArea: Bool = true
+    ) -> some View {
+        modifier(ViceCityGradientModifier(style: style, ignoresSafeArea: ignoresSafeArea))
+    }
+
+    /// For List and Form screens: hides the default grey background so the
+    /// gradient shows through, then draws the gradient.
+    func viceCityListBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .viceCityGradient()
+    }
+
+    /// Dark frosted-glass row background so text stays readable over the gradient.
+    /// Apply to list rows or to a whole Section.
+    func viceCityRowBackground() -> some View {
+        listRowBackground(
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .overlay(Color.black.opacity(0.3))
+        )
+    }
+}
+
+#Preview("Background") {
+    VStack(spacing: 12) {
+        Text("Vice City")
+            .font(.system(size: 48, weight: .black, design: .rounded))
+        Text("Background style")
+            .font(.headline)
+    }
+    .foregroundStyle(.white)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .viceCityGradient()
+}
+
+#Preview("Foreground") {
+    VStack(spacing: 16) {
+        Text("Outfits")
+            .font(.system(size: 56, weight: .black, design: .rounded))
+            .viceCityGradient(.foreground)
+        Image(systemName: "tshirt.fill")
+            .font(.system(size: 80))
+            .viceCityGradient(.foreground)
+        Text("Card background")
+            .font(.headline)
+            .foregroundStyle(.white)
+            .padding()
+            .viceCityGradient(ignoresSafeArea: false)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(.black)
+}
