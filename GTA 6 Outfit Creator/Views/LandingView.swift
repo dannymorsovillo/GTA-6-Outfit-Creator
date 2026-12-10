@@ -17,17 +17,20 @@ struct LandingView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .viceCityListBackground()
-                .navigationTitle("Outfits")
+                .navigationTitle(viewModel.showFavoritesOnly ? "Favorites" : "Outfits")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Toggle(isOn: $viewModel.showFavoritesOnly) {
+                        // `.animation` on the binding animates everything this toggle changes:
+                        // rows sliding out/in, and the list ↔ "No favorites" swap.
+                        Toggle(isOn: $viewModel.showFavoritesOnly.animation(Self.switchAnimation)) {
                             Label("Favorites only", systemImage: viewModel.showFavoritesOnly ? "heart.fill" : "heart")
+                                .contentTransition(.symbolEffect(.replace))
                         }
                         .toggleStyle(.button)
                     }
                 }
                 .task { await viewModel.loadOutfits() }
-                .refreshable { await viewModel.loadOutfits() }
+                .refreshable { await viewModel.refresh() }
                 .errorAlert($viewModel.errorMessage)
         }
     }
@@ -52,15 +55,18 @@ struct LandingView: View {
                     systemImage: "heart",
                     description: Text("Tap the heart on an outfit to save it here.")
                 )
+                .transition(Self.screenTransition)
             } else {
                 List(viewModel.visibleOutfits) { outfit in
                     OutfitRow(
                         outfit: outfit,
                         isFavorite: viewModel.isFavorite(outfit),
-                        onToggleFavorite: { viewModel.toggleFavorite(outfit) }
+                        // Animated so un-favoriting while in Favorites slides the row out.
+                        onToggleFavorite: { withAnimation(Self.switchAnimation) { viewModel.toggleFavorite(outfit) } }
                     )
                     .viceCityRowBackground()
                 }
+                .transition(Self.screenTransition)
                 .safeAreaInset(edge: .bottom) {
                     // The API's terms ask for a visible credit and link.
                     Link("Outfit data: vice-city.app", destination: URL(string: "https://vice-city.app")!)
@@ -71,6 +77,13 @@ struct LandingView: View {
             }
         }
     }
+
+    private static let switchAnimation = Animation.snappy(duration: 0.35)
+
+    /// Used when the whole list is swapped for the empty state (or back).
+    private static let screenTransition = AnyTransition.opacity
+        .combined(with: .scale(scale: 0.96))
+        .combined(with: .offset(y: 12))
 }
 
 private struct OutfitRow: View {
@@ -119,6 +132,7 @@ private struct OutfitRow: View {
 
             Button(action: onToggleFavorite) {
                 Image(systemName: isFavorite ? "heart.fill" : "heart")
+                    .contentTransition(.symbolEffect(.replace))
                     .foregroundStyle(isFavorite ? .pink : .secondary)
                     .font(.title3)
             }

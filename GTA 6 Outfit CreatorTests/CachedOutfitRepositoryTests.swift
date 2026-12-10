@@ -65,6 +65,29 @@ struct CachedOutfitRepositoryTests {
         #expect(try await repo.fetchOutfits() == oneOutfit)
     }
 
+    @Test func refreshSkipsFreshCacheAndSaves() async throws {
+        cache.save(CachedCatalog(fetchedAt: start, outfits: oneOutfit))
+        let later = start.addingTimeInterval(60)
+        let remote = CountingRemote(.success(twoOutfits))
+        let repo = CachedOutfitRepository(remote: remote, cache: cache, now: { later })
+
+        #expect(try await repo.refreshOutfits() == twoOutfits)
+        #expect(remote.calls == 1)
+        #expect(cache.load()?.outfits == twoOutfits)
+        #expect(cache.load()?.fetchedAt == later)
+    }
+
+    @Test func failedRefreshThrowsInsteadOfReturningCache() async {
+        cache.save(CachedCatalog(fetchedAt: start, outfits: oneOutfit))
+        let remote = CountingRemote(.failure(ViceCityAPIError.rateLimited))
+        let repo = CachedOutfitRepository(remote: remote, cache: cache, now: { self.start })
+
+        await #expect(throws: ViceCityAPIError.self) {
+            try await repo.refreshOutfits()
+        }
+        #expect(cache.load()?.outfits == oneOutfit)   // old cache left intact
+    }
+
     @Test func failedFetchWithoutCacheThrows() async {
         let remote = CountingRemote(.failure(ViceCityAPIError.rateLimited))
         let repo = CachedOutfitRepository(remote: remote, cache: cache, now: { self.start })

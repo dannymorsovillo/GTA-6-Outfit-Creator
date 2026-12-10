@@ -91,6 +91,21 @@ struct ViewModelTests {
         #expect(viewModel.outfits.isEmpty)
     }
 
+    @Test func failedRefreshKeepsListAndShowsError() async {
+        /// Loads fine once, then fails every refresh (like hitting the daily API limit).
+        final class FailingRefresh: OutfitRepository {
+            func fetchOutfits() async throws -> [Outfit] { Outfit.samples }
+            func refreshOutfits() async throws -> [Outfit] { throw ViceCityAPIError.rateLimited }
+        }
+        let viewModel = LandingViewModel(repository: FailingRefresh(), favorites: InMemoryFavoritesRepository())
+        await viewModel.loadOutfits()
+
+        await viewModel.refresh()
+
+        #expect(viewModel.visibleOutfits.count == 2)
+        #expect(viewModel.errorMessage?.contains("Daily API limit") == true)
+    }
+
     @Test func favoritesFilter() async {
         let viewModel = LandingViewModel(
             repository: MockOutfitRepository(),

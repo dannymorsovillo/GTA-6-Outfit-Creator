@@ -49,6 +49,21 @@ final class LandingViewModel {
         }
     }
 
+    /// Pull-to-refresh: skips the cache. If it fails while a list is showing,
+    /// the list stays and an alert explains why (e.g. the daily API limit).
+    func refresh() async {
+        loadFavorites()
+        do {
+            state = .loaded(try await repository.refreshOutfits())
+        } catch {
+            if case .loaded = state {
+                errorMessage = "Couldn't refresh outfits: \(error.localizedDescription)"
+            } else {
+                state = .failed(error.localizedDescription)
+            }
+        }
+    }
+
     func isFavorite(_ outfit: Outfit) -> Bool {
         favoriteIDs.contains(outfit.id)
     }

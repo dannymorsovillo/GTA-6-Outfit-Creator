@@ -6,6 +6,7 @@
 //    1. cache younger than `maxAge` → returned without any network call
 //    2. otherwise → fetch, save, return
 //    3. fetch fails (offline, daily limit hit) → return the old cache if there is one
+//  `refreshOutfits()` (pull-to-refresh) skips step 1 and always fetches.
 //
 //  This keeps each device to about one API request a day and makes the catalog work offline.
 //
@@ -26,13 +27,19 @@ struct CachedOutfitRepository: OutfitRepository {
         }
 
         do {
-            let fresh = try await remote.fetchOutfits()
-            cache.save(CachedCatalog(fetchedAt: now(), outfits: fresh))
-            return fresh
+            return try await refreshOutfits()
         } catch {
             if let cached { return cached.outfits }
             throw error
         }
+    }
+
+    /// Always asks the remote, even if the cache is fresh, and saves the result.
+    /// No fallback to the cache here: a failed pull-to-refresh should say so.
+    func refreshOutfits() async throws -> [Outfit] {
+        let fresh = try await remote.fetchOutfits()
+        cache.save(CachedCatalog(fetchedAt: now(), outfits: fresh))
+        return fresh
     }
 }
 
