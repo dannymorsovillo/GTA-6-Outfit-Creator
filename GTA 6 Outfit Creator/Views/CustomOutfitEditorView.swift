@@ -39,12 +39,19 @@ struct CustomOutfitEditorView: View {
                     ForEach($draft.pieces) { $piece in
                         PieceEditor(piece: $piece)
                     }
-                    .onDelete { draft.pieces.remove(atOffsets: $0) }
+                    .onDelete { offsets in
+                        withAnimation(.viceCity) { draft.pieces.remove(atOffsets: offsets) }
+                    }
                     .onMove { draft.pieces.move(fromOffsets: $0, toOffset: $1) }
 
                     Button("Add piece", systemImage: "plus.circle.fill") {
-                        draft.pieces.append(OutfitPiece(slot: nextSlot))
+                        // Same animation as the favorites filter, so the new row slides in.
+                        withAnimation(.viceCity) {
+                            draft.pieces.append(OutfitPiece(slot: nextSlot))
+                        }
                     }
+                    // A small bounce on the icon, like the hearts' symbol animations.
+                    .symbolEffect(.bounce, value: draft.pieces.count)
                 }
                 .viceCityRowBackground()
 

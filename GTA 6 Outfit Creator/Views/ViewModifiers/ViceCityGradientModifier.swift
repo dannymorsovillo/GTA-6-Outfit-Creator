@@ -36,7 +36,21 @@ enum ViceCityGradient {
         endPoint: .bottom
     )
 
-    /// The full-strength neon sunset, top to bottom, for small accents (cards, banners).
+    /// Top to bottom: the sunset with the saturation pulled back, for outfit cards.
+    /// Brighter than the background so cards stand out, but soft enough that
+    /// white text reads without fighting the colors.
+    static let card = LinearGradient(
+        stops: [
+            .init(color: Color(red: 0.25, green: 0.12, blue: 0.36), location: 0.00),  // plum         #401F5C
+            .init(color: Color(red: 0.47, green: 0.20, blue: 0.43), location: 0.45),  // muted magenta #78336E
+            .init(color: Color(red: 0.58, green: 0.30, blue: 0.45), location: 0.80),  // dusty rose   #944D73
+            .init(color: Color(red: 0.64, green: 0.40, blue: 0.32), location: 1.00),  // apricot      #A36652
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+
+    /// The full-strength neon sunset, top to bottom, for small accents (banners, highlights).
     static let verticalNeon = LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
 
     /// Left to right, skipping the dark purple so text stays readable. Best for text and icons.
@@ -86,6 +100,13 @@ extension View {
     func viceCityListBackground() -> some View {
         scrollContentBackground(.hidden)
             .viceCityGradient()
+    }
+
+    /// Softened sunset gradient behind a list row, for outfit cards.
+    /// Pair with `.listRowSpacing(_:)` on the List so each row reads as its own card.
+    func viceCityCardBackground() -> some View {
+        listRowBackground(ViceCityGradient.card)
+            .listRowSeparator(.hidden)
     }
 
     /// Dark frosted-glass row background so text stays readable over the gradient.

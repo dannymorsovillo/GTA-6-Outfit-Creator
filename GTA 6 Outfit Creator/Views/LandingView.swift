@@ -22,7 +22,7 @@ struct LandingView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         // `.animation` on the binding animates everything this toggle changes:
                         // rows sliding out/in, and the list ↔ "No favorites" swap.
-                        Toggle(isOn: $viewModel.showFavoritesOnly.animation(Self.switchAnimation)) {
+                        Toggle(isOn: $viewModel.showFavoritesOnly.animation(.viceCity)) {
                             Label("Favorites only", systemImage: viewModel.showFavoritesOnly ? "heart.fill" : "heart")
                                 .contentTransition(.symbolEffect(.replace))
                         }
@@ -57,28 +57,32 @@ struct LandingView: View {
                 )
                 .transition(Self.screenTransition)
             } else {
-                List(viewModel.visibleOutfits) { outfit in
-                    OutfitRow(
-                        outfit: outfit,
-                        isFavorite: viewModel.isFavorite(outfit),
-                        // Animated so un-favoriting while in Favorites slides the row out.
-                        onToggleFavorite: { withAnimation(Self.switchAnimation) { viewModel.toggleFavorite(outfit) } }
-                    )
-                    .viceCityRowBackground()
+                List {
+                    Section {
+                        ForEach(viewModel.visibleOutfits) { outfit in
+                            OutfitRow(
+                                outfit: outfit,
+                                isFavorite: viewModel.isFavorite(outfit),
+                                // Animated so un-favoriting while in Favorites slides the row out.
+                                onToggleFavorite: { withAnimation(.viceCity) { viewModel.toggleFavorite(outfit) } }
+                            )
+                            .viceCityCardBackground()
+                        }
+                    } footer: {
+                        // The API's terms ask for a visible credit and link. As a footer it
+                        // scrolls below the last card instead of floating over it.
+                        Link("Outfit data: vice-city.app", destination: URL(string: "https://vice-city.app")!)
+                            .font(.footnote.weight(.semibold))
+                            .tint(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 8)
+                    }
                 }
+                .listRowSpacing(12)
                 .transition(Self.screenTransition)
-                .safeAreaInset(edge: .bottom) {
-                    // The API's terms ask for a visible credit and link.
-                    Link("Outfit data: vice-city.app", destination: URL(string: "https://vice-city.app")!)
-                        .font(.footnote.weight(.semibold))
-                        .tint(.white)
-                        .padding(.vertical, 8)
-                }
             }
         }
     }
-
-    private static let switchAnimation = Animation.snappy(duration: 0.35)
 
     /// Used when the whole list is swapped for the empty state (or back).
     private static let screenTransition = AnyTransition.opacity
@@ -100,7 +104,7 @@ private struct OutfitRow: View {
                     .foregroundStyle(.secondary)
             }
             .frame(width: 56, height: 56)
-            .background(.quaternary)
+            .background(.black.opacity(0.25))
             .clipShape(RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 4) {
@@ -108,7 +112,7 @@ private struct OutfitRow: View {
                 if !outfit.description.isEmpty {
                     Text(outfit.description)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white.opacity(0.9))
                         .lineLimit(2)
                 }
                 HStack {
@@ -124,16 +128,20 @@ private struct OutfitRow: View {
                              : "$\(price.lowerBound)–\(price.upperBound)")
                     }
                 }
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.7))
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.white.opacity(0.85))
             }
+            // A soft shadow keeps white text readable on the bright pink/orange.
+            .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
 
             Spacer(minLength: 0)
 
             Button(action: onToggleFavorite) {
                 Image(systemName: isFavorite ? "heart.fill" : "heart")
                     .contentTransition(.symbolEffect(.replace))
-                    .foregroundStyle(isFavorite ? .pink : .secondary)
+                    // White on neon: filled vs outline shows the state (pink would vanish here).
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
                     .font(.title3)
             }
             // Borderless so tapping the heart doesn't also "tap" the whole row.

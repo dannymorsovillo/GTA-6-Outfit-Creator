@@ -32,12 +32,13 @@ struct CustomOutfitsView: View {
                                 CustomOutfitRow(outfit: outfit)
                             }
                             .tint(.primary)
-                            .viceCityRowBackground()
+                            .viceCityCardBackground()
                         }
                         .onDelete { offsets in
                             offsets.map { viewModel.outfits[$0] }.forEach(viewModel.delete)
                         }
                     }
+                    .listRowSpacing(12)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -76,7 +77,7 @@ private struct CustomOutfitRow: View {
             if !outfit.pieces.isEmpty {
                 Text(outfit.pieces.map(\.name).joined(separator: " · "))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(2)
             }
             HStack {
@@ -85,10 +86,12 @@ private struct CustomOutfitRow: View {
                 }
                 Text("\(outfit.pieces.count) piece\(outfit.pieces.count == 1 ? "" : "s")")
             }
-            .font(.caption)
-            .foregroundStyle(.white.opacity(0.7))
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.white.opacity(0.85))
         }
         .padding(.vertical, 2)
+        // A soft shadow keeps white text readable on the bright pink/orange.
+        .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
     }
 }
 
