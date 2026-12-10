@@ -21,7 +21,9 @@ struct CustomOutfitsView: View {
                         Text("Mix pieces from different stores into your own looks.")
                     } actions: {
                         Button("Create an outfit") { editing = EditorItem(outfit: CustomOutfit(), isNew: true) }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.glassProminent)
+                            // The app tint is white, which would make a white-on-white button.
+                            .tint(ViceCityGradient.accent)
                     }
                 } else {
                     List {
@@ -52,11 +54,22 @@ struct CustomOutfitsView: View {
                 }
             }
             .sheet(item: $editing) { item in
-                CustomOutfitEditorView(outfit: item.outfit, isNew: item.isNew) { saved in
+                // Reads viewModel.stores here, so an open editor gets the list once it loads.
+                CustomOutfitEditorView(
+                    outfit: item.outfit,
+                    isNew: item.isNew,
+                    stores: viewModel.stores,
+                    items: viewModel.clothingItems
+                ) { saved in
                     viewModel.save(saved)
                 }
             }
             .onAppear { viewModel.load() }
+            // Fetched ahead of time so the store picker is ready when the editor opens.
+            .task {
+                await viewModel.loadClothingItems()
+                await viewModel.loadStores()
+            }
             .errorAlert($viewModel.errorMessage)
         }
     }
@@ -97,7 +110,9 @@ private struct CustomOutfitRow: View {
 
 #Preview("With outfits") {
     CustomOutfitsView(viewModel: CustomOutfitsViewModel(
-        repository: InMemoryCustomOutfitRepository(outfits: CustomOutfit.samples)
+        repository: InMemoryCustomOutfitRepository(outfits: CustomOutfit.samples),
+        stores: MockClothingStoreRepository(),
+        items: MockClothingItemRepository()
     ))
 }
 

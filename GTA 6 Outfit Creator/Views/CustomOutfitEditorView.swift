@@ -9,15 +9,34 @@ import SwiftUI
 /// so Cancel simply throws the copy away.
 struct CustomOutfitEditorView: View {
     let isNew: Bool
+    /// Stores offered by the store picker. May be empty (not loaded yet, or offline).
+    let stores: [ClothingStore]
+    /// Items offered by the item picker. May be empty (not loaded yet).
+    let items: [ClothingItem]
     /// Returns true if the outfit was saved; the sheet only closes then.
     let onSave: (CustomOutfit) -> Bool
 
     @State private var draft: CustomOutfit
+    /// Which picker is open, and for which piece; non-nil pushes that picker.
+    @State private var route: Route?
     @Environment(\.dismiss) private var dismiss
 
-    init(outfit: CustomOutfit, isNew: Bool, onSave: @escaping (CustomOutfit) -> Bool) {
+    private enum Route: Hashable {
+        case item(OutfitPiece.ID)
+        case store(OutfitPiece.ID)
+    }
+
+    init(
+        outfit: CustomOutfit,
+        isNew: Bool,
+        stores: [ClothingStore] = [],
+        items: [ClothingItem] = [],
+        onSave: @escaping (CustomOutfit) -> Bool
+    ) {
         _draft = State(initialValue: outfit)
         self.isNew = isNew
+        self.stores = stores
+        self.items = items
         self.onSave = onSave
     }
 
@@ -37,7 +56,11 @@ struct CustomOutfitEditorView: View {
 
                 Section("Pieces") {
                     ForEach($draft.pieces) { $piece in
-                        PieceEditor(piece: $piece)
+                        PieceEditor(
+                            piece: $piece,
+                            onPickItem: { route = .item(piece.id) },
+                            onPickStore: { route = .store(piece.id) }
+                        )
                     }
                     .onDelete { offsets in
                         withAnimation(.viceCity) { draft.pieces.remove(atOffsets: offsets) }
@@ -62,6 +85,19 @@ struct CustomOutfitEditorView: View {
                 .viceCityRowBackground()
             }
             .viceCityListBackground()
+            .navigationDestination(item: $route) { route in
+                switch route {
+                case .item(let pieceID):
+                    ItemPickerView(
+                        selection: binding(\.name, of: pieceID),
+                        items: items,
+                        slot: draft.pieces.first { $0.id == pieceID }?.slot ?? .top,
+                        character: draft.character
+                    )
+                case .store(let pieceID):
+                    StorePickerView(selection: binding(\.store, of: pieceID), stores: stores)
+                }
+            }
             .navigationTitle(isNew ? "New Outfit" : "Edit Outfit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -72,10 +108,24 @@ struct CustomOutfitEditorView: View {
                     Button("Save") {
                         if onSave(draft) { dismiss() }
                     }
+                    .buttonStyle(.glassProminent)
+                    .tint(ViceCityGradient.accent)
                     .disabled(!draft.isValid)
                 }
             }
         }
+    }
+
+    /// Reads and writes one text field (name or store) of the piece with this id.
+    /// Looked up by id (not index) so it stays correct if pieces are reordered or deleted meanwhile.
+    private func binding(_ field: WritableKeyPath<OutfitPiece, String>, of pieceID: OutfitPiece.ID) -> Binding<String> {
+        Binding(
+            get: { draft.pieces.first { $0.id == pieceID }?[keyPath: field] ?? "" },
+            set: { newValue in
+                guard let index = draft.pieces.firstIndex(where: { $0.id == pieceID }) else { return }
+                draft.pieces[index][keyPath: field] = newValue
+            }
+        )
     }
 
     /// Suggests the first slot the outfit doesn't have yet.
@@ -87,6 +137,8 @@ struct CustomOutfitEditorView: View {
 
 private struct PieceEditor: View {
     @Binding var piece: OutfitPiece
+    let onPickItem: () -> Void
+    let onPickStore: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -95,11 +147,38 @@ private struct PieceEditor: View {
                     Label(slot.displayName, systemImage: slot.systemImage).tag(slot)
                 }
             }
-            TextField("Item (e.g. Cuban shirt)", text: $piece.name)
-            TextField("Store (optional)", text: $piece.store)
-                .foregroundStyle(.secondary)
+            PickerLine(title: "Item", value: piece.name, placeholder: "Choose", action: onPickItem)
+            PickerLine(title: "Store", value: piece.store, placeholder: "None", action: onPickStore)
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// "Title ........ value ›": one tappable line inside a piece's row that opens a picker.
+private struct PickerLine: View {
+    let title: String
+    let value: String
+    let placeholder: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text(value.isEmpty ? placeholder : value)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        // Borderless so only this line opens its picker, not the whole row
+        // (the row also holds the slot picker and the other line).
+        .buttonStyle(.borderless)
+        .tint(.primary)
     }
 }
 
@@ -108,5 +187,10 @@ private struct PieceEditor: View {
 }
 
 #Preview("Edit") {
-    CustomOutfitEditorView(outfit: CustomOutfit.samples[0], isNew: false) { _ in true }
+    CustomOutfitEditorView(
+        outfit: CustomOutfit.samples[0],
+        isNew: false,
+        stores: ClothingStore.samples,
+        items: ClothingItem.samples
+    ) { _ in true }
 }

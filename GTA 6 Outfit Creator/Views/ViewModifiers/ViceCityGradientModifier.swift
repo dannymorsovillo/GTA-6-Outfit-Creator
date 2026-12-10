@@ -22,6 +22,10 @@ enum ViceCityGradient {
         Color(red: 1.00, green: 0.60, blue: 0.24),  // sunset orange #FF9A3C
     ]
 
+    /// Fill for prominent (filled) buttons. The app tint is white for text and icons,
+    /// so filled buttons need a color of their own to keep their white label readable.
+    static let accent = colors[1]  // magenta #D53A9D
+
     /// Top to bottom: a muted, after-dusk version of the sunset for screen backgrounds.
     /// Stays dark for most of the screen and only warms up near the bottom,
     /// so it sets the mood without competing with the content.
@@ -102,20 +106,25 @@ extension View {
             .viceCityGradient()
     }
 
-    /// Softened sunset gradient behind a list row, for outfit cards.
+    /// Softened sunset gradient behind a list row, for outfit cards in a List.
     /// Pair with `.listRowSpacing(_:)` on the List so each row reads as its own card.
     func viceCityCardBackground() -> some View {
         listRowBackground(ViceCityGradient.card)
             .listRowSeparator(.hidden)
     }
 
-    /// Dark frosted-glass row background so text stays readable over the gradient.
-    /// Apply to list rows or to a whole Section.
+    /// Softened sunset gradient as a rounded card, for views outside a List (e.g. the detail screen).
+    func viceCityCardBackground(cornerRadius: CGFloat) -> some View {
+        background(ViceCityGradient.card, in: RoundedRectangle(cornerRadius: cornerRadius))
+    }
+
+    /// Liquid Glass row background for Forms and Lists (iOS 26). A light dark tint
+    /// keeps white text readable where the gradient behind turns pink and orange.
+    /// Apply to list rows or to a whole Section; the List rounds each section's corners.
     func viceCityRowBackground() -> some View {
         listRowBackground(
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .overlay(Color.black.opacity(0.3))
+            Color.clear
+                .glassEffect(.regular.tint(.black.opacity(0.25)), in: Rectangle())
         )
     }
 }

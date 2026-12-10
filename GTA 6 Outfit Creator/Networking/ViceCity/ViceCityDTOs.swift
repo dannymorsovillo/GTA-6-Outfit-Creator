@@ -12,6 +12,16 @@ import Foundation
 /// The `{ "data": [...], "links": {...}, "meta": {...} }` envelope every list endpoint returns.
 struct ViceCityListResponse<Item: Decodable>: Decodable {
     let data: [Item]
+    /// Paging links. `nextCursor` is nil on the last page.
+    let links: Links?
+
+    struct Links: Decodable {
+        let nextCursor: String?
+
+        enum CodingKeys: String, CodingKey {
+            case nextCursor = "next_cursor"
+        }
+    }
 }
 
 /// One entry of `GET /api/v1/outfits?lang=en&include=images`.
@@ -42,5 +52,19 @@ struct ViceCityOutfitDTO: Decodable {
         let thumbnail: URL?
         let kind: String?
         let credit: String?
+    }
+}
+
+/// One entry of `GET /api/v1/clothing-stores?lang=en`.
+struct ViceCityClothingStoreDTO: Decodable {
+    let id: String
+    let name: String
+    let attributes: Attributes
+
+    struct Attributes: Decodable {
+        let kind: String?
+        /// Comma-separated neighborhoods, e.g. "Downtown, Ocean Beach, Waning Sands".
+        let branches: String?
+        let price: ViceCityOutfitDTO.Price?
     }
 }

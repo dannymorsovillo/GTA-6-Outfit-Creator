@@ -29,17 +29,27 @@ struct GTA_6_Outfit_CreatorApp: App {
         modelContainer = container
         let context = container.mainContext
 
+        let api = ViceCityClient.fromBundle()
         let catalog = CachedOutfitRepository(
-            remote: ViceCityOutfitRepository.fromBundle(),
+            remote: ViceCityOutfitRepository(client: api),
             cache: .standard
         )
+        let stores = CachedClothingStoreRepository.standard(
+            remote: ViceCityClothingStoreRepository(client: api)
+        )
+        // Single clothing items from the bundled gta6-hash-database file, shared by
+        // the catalog and the outfit editor's item picker.
+        let items = MemoryCachedClothingItemRepository(source: BundledClothingItemRepository())
 
         _landingViewModel = State(initialValue: LandingViewModel(
             repository: catalog,
-            favorites: SwiftDataFavoritesRepository(context: context)
+            favorites: SwiftDataFavoritesRepository(context: context),
+            items: items
         ))
         _customOutfitsViewModel = State(initialValue: CustomOutfitsViewModel(
-            repository: SwiftDataCustomOutfitRepository(context: context)
+            repository: SwiftDataCustomOutfitRepository(context: context),
+            stores: stores,
+            items: items
         ))
     }
 

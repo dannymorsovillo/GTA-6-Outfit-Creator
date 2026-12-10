@@ -29,7 +29,8 @@ struct RootView: View {
     RootView(
         landingViewModel: LandingViewModel(
             repository: MockOutfitRepository(),
-            favorites: InMemoryFavoritesRepository()
+            favorites: InMemoryFavoritesRepository(),
+            items: MockClothingItemRepository()
         ),
         customOutfitsViewModel: CustomOutfitsViewModel(
             repository: InMemoryCustomOutfitRepository(outfits: CustomOutfit.samples)

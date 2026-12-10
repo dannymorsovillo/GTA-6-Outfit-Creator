@@ -11,11 +11,24 @@ import Observation
 final class CustomOutfitsViewModel {
     private(set) var outfits: [CustomOutfit] = []
     var errorMessage: String?
+    /// Clothing stores for the piece editor's store picker. Empty until loaded,
+    /// or if they couldn't be loaded (the picker then lets the user type a store).
+    private(set) var stores: [ClothingStore] = []
+    /// Individual clothing items for the piece editor's item picker.
+    private(set) var clothingItems: [ClothingItem] = []
 
     @ObservationIgnored private let repository: CustomOutfitRepository
+    @ObservationIgnored private let storeRepository: ClothingStoreRepository?
+    @ObservationIgnored private let itemRepository: ClothingItemRepository?
 
-    init(repository: CustomOutfitRepository) {
+    init(
+        repository: CustomOutfitRepository,
+        stores: ClothingStoreRepository? = nil,
+        items: ClothingItemRepository? = nil
+    ) {
         self.repository = repository
+        self.storeRepository = stores
+        self.itemRepository = items
     }
 
     func load() {
@@ -44,6 +57,20 @@ final class CustomOutfitsViewModel {
             errorMessage = "Couldn't save \"\(outfit.name)\": \(error.localizedDescription)"
             return false
         }
+    }
+
+    /// Loads the store list once. Failures stay quiet: the store picker still
+    /// works with typed names, so there's no need to interrupt the user.
+    func loadStores() async {
+        guard stores.isEmpty, let storeRepository else { return }
+        stores = (try? await storeRepository.fetchStores()) ?? []
+    }
+
+    /// Loads the clothing item list once. Like stores, failures stay quiet:
+    /// the item picker still lets the user type a name.
+    func loadClothingItems() async {
+        guard clothingItems.isEmpty, let itemRepository else { return }
+        clothingItems = (try? await itemRepository.fetchItems()) ?? []
     }
 
     func delete(_ outfit: CustomOutfit) {
