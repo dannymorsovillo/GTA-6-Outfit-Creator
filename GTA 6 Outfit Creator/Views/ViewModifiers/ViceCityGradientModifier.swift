@@ -22,8 +22,22 @@ enum ViceCityGradient {
         Color(red: 1.00, green: 0.60, blue: 0.24),  // sunset orange #FF9A3C
     ]
 
-    /// Top to bottom, like a sky at sunset. Best for backgrounds.
-    static let vertical = LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
+    /// Top to bottom: a muted, after-dusk version of the sunset for screen backgrounds.
+    /// Stays dark for most of the screen and only warms up near the bottom,
+    /// so it sets the mood without competing with the content.
+    static let vertical = LinearGradient(
+        stops: [
+            .init(color: Color(red: 0.07, green: 0.04, blue: 0.14), location: 0.00),  // night     #120A24
+            .init(color: Color(red: 0.18, green: 0.07, blue: 0.25), location: 0.45),  // dusk plum #2E1240
+            .init(color: Color(red: 0.36, green: 0.12, blue: 0.29), location: 0.80),  // berry     #5C1F4A
+            .init(color: Color(red: 0.48, green: 0.24, blue: 0.21), location: 1.00),  // ember     #7A3E36
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+
+    /// The full-strength neon sunset, top to bottom, for small accents (cards, banners).
+    static let verticalNeon = LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
 
     /// Left to right, skipping the dark purple so text stays readable. Best for text and icons.
     static let horizontal = LinearGradient(
