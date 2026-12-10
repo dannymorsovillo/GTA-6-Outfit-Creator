@@ -27,6 +27,10 @@
 		30BAAC6130CA2BE900B6E8A5 /* GTA 6 Outfit Creator.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GTA 6 Outfit Creator.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		30BAAC6E30CA2BEA00B6E8A5 /* GTA 6 Outfit CreatorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "GTA 6 Outfit CreatorTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		30BAAC7830CA2BEA00B6E8A5 /* GTA 6 Outfit CreatorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "GTA 6 Outfit CreatorUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		30BAAC9130CA2BEA00B6E8A5 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		30BAAC9230CA2BEA00B6E8A5 /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
+		30BAAC9330CA2BEA00B6E8A5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		30BAAC9430CA2BEA00B6E8A5 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -78,6 +82,7 @@
 				30BAAC6330CA2BE900B6E8A5 /* GTA 6 Outfit Creator */,
 				30BAAC7130CA2BEA00B6E8A5 /* GTA 6 Outfit CreatorTests */,
 				30BAAC7B30CA2BEA00B6E8A5 /* GTA 6 Outfit CreatorUITests */,
+				30BAAC9030CA2BEA00B6E8A5 /* Config */,
 				30BAAC6230CA2BE900B6E8A5 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,6 +95,17 @@
 				30BAAC7830CA2BEA00B6E8A5 /* GTA 6 Outfit CreatorUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		30BAAC9030CA2BEA00B6E8A5 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				30BAAC9130CA2BEA00B6E8A5 /* Shared.xcconfig */,
+				30BAAC9430CA2BEA00B6E8A5 /* Secrets.xcconfig */,
+				30BAAC9230CA2BEA00B6E8A5 /* Secrets.example.xcconfig */,
+				30BAAC9330CA2BEA00B6E8A5 /* Info.plist */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -390,6 +406,7 @@
 		};
 		30BAAC8330CA2BEA00B6E8A5 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 30BAAC9130CA2BEA00B6E8A5 /* Shared.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -397,6 +414,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -421,6 +439,7 @@
 		};
 		30BAAC8430CA2BEA00B6E8A5 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 30BAAC9130CA2BEA00B6E8A5 /* Shared.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -428,6 +447,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

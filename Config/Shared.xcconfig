@@ -1,0 +1,10 @@
+// Shared.xcconfig
+// Base build settings for the app target. Committed to git.
+//
+// The real API key lives in Secrets.xcconfig, which is gitignored.
+// If that file is missing (e.g. a fresh clone), the key stays empty and the
+// app falls back to the public vc_demo key.
+
+VICE_CITY_API_KEY =
+
+#include? "Secrets.xcconfig"
